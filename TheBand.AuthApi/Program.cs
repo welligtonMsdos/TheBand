@@ -47,6 +47,22 @@ builder.Services.AddControllers(options =>
     options.Filters.Add<ValidatorFilter>();
 });
 
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer((document, context, cancellationToken) =>
+    {
+        if (!builder.Environment.IsDevelopment())
+        {
+            document.Servers =
+            [
+                new() { Url = "https://theband-auth.onrender.com" }
+            ];
+        }
+
+        return Task.CompletedTask;
+    });
+});
+
 MongoMappings.Configure();
 
 builder.Services.AddApplication();
