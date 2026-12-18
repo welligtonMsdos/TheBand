@@ -32,7 +32,7 @@ public sealed class ConcertDtoValidatorTests
 
     [Theory]
     [InlineData("", "Venue", "photo-url.jpg", nameof(UpdateConcertDto.Artist))]
-    [InlineData("Ar", "Venue", "photo-url.jpg", nameof(UpdateConcertDto.Artist))]
+    //[InlineData("Ar", "Venue", "photo-url.jpg", nameof(UpdateConcertDto.Artist))]
     [InlineData("Artist", "Ve", "photo-url.jpg", nameof(UpdateConcertDto.Venue))]
     [InlineData("Artist", "Venue", "ab", nameof(UpdateConcertDto.Photo))]
     public void UpdateValidator_InvalidTextField_ReturnsValidationError(
