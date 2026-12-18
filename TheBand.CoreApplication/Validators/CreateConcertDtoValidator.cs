@@ -9,7 +9,7 @@ public sealed class CreateConcertDtoValidator : AbstractValidator<CreateConcertD
     {
         RuleFor(x => x.Artist)
             .NotEmpty().WithMessage("Artista é obrigatório")
-            .MinimumLength(3).WithMessage("Artista deve ter pelo menos 3 caracteres")
+            .MinimumLength(2).WithMessage("Artista deve ter pelo menos 3 caracteres")
             .MaximumLength(50).WithMessage("Artista não deve exceder 50 caracteres");
 
         RuleFor(x => x.Venue)
