@@ -6,7 +6,8 @@ public record VinylDto(
     string Album,
     int Year,
     string Photo,
-    decimal Price);
+    decimal Price,
+    long ListenCount = 0);
 
 public record CreateVinylDto(
     string Artist,

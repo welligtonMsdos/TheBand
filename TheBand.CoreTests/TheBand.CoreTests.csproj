@@ -26,6 +26,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="..\TheBand.CoreInfrastructure\Data\Scripts\001_add_vinyl_listen_count.sql" Link="001_add_vinyl_listen_count.sql" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
 
