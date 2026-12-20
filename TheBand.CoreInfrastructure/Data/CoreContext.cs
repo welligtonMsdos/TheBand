@@ -32,6 +32,8 @@ public sealed class CoreContext : DbContext
 
         vinyl.Property(item => item.UserId).HasMaxLength(50).IsRequired();
 
+        vinyl.Property(item => item.ListenCount).HasDefaultValue(0L);
+
         #endregion        
 
         #region Cassette

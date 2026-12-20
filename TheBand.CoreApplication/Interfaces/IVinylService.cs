@@ -14,6 +14,10 @@ public interface IVinylService
 
     Task<IReadOnlyCollection<VinylDto>> GetThreeCheapestAsync(string userId, CancellationToken cancellationToken);
 
+    Task<IReadOnlyCollection<VinylDto>> GetMostListenedAsync(string userId, CancellationToken cancellationToken);
+
+    Task<VinylDto?> RegisterListenAsync(Guid guid, string userId, CancellationToken cancellationToken);
+
     Task<VinylDto?> GetByGuidAsync(Guid guid, string userId, CancellationToken cancellationToken);
 
     Task<VinylDto?> UpdateAsync(Guid guid, string userId, UpdateVinylDto request, CancellationToken cancellationToken);
