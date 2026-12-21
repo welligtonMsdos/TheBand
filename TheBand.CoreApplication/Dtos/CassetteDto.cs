@@ -6,7 +6,8 @@ public record CassetteDto(
     string Album,
     int Year,
     string Photo,
-    decimal Price);
+    decimal Price,
+    long ListenCount = 0);
 
 public record CreateCassetteDto(
     string Artist,

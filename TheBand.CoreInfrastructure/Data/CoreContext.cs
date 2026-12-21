@@ -54,6 +54,8 @@ public sealed class CoreContext : DbContext
 
         cassette.Property(item => item.UserId).HasMaxLength(50).IsRequired();
 
+        cassette.Property(item => item.ListenCount).HasDefaultValue(0L);
+
         #endregion
 
         #region Concert
@@ -95,6 +97,8 @@ public sealed class CoreContext : DbContext
         cd.Property(item => item.Price).HasPrecision(10, 2);
 
         cd.Property(item => item.UserId).HasMaxLength(50).IsRequired();
+
+        cd.Property(item => item.ListenCount).HasDefaultValue(0L);
 
         #endregion
     }
