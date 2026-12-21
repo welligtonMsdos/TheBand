@@ -47,6 +47,23 @@ public sealed class VinylsController : BaseController
         CancellationToken cancellationToken) =>
         Ok(await _service.GetThreeCheapestAsync(UserId, cancellationToken));
 
+    [HttpGet("most-listened")]
+
+    public async Task<ActionResult<IReadOnlyCollection<VinylDto>>> GetMostListened(
+        CancellationToken cancellationToken) =>
+        Ok(await _service.GetMostListenedAsync(UserId, cancellationToken));
+
+    [HttpPost("{guid:guid}/listen")]
+
+    public async Task<ActionResult<VinylDto>> RegisterListen(
+        Guid guid,
+        CancellationToken cancellationToken)
+    {
+        var vinyl = await _service.RegisterListenAsync(guid, UserId, cancellationToken);
+
+        return vinyl is null ? NotFound() : Ok(vinyl);
+    }
+
     [HttpGet("{guid:guid}")]
     public async Task<ActionResult<VinylDto>> GetByGuid(
         Guid guid,

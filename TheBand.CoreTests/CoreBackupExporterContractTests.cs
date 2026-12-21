@@ -22,7 +22,7 @@ public sealed class CoreBackupExporterContractTests
 
         context.Concerts.Add(new Concert { Guid = Guid.NewGuid(), Artist = "E", Venue = "The \"Room\"", ShowDate = new DateOnly(2020, 1, 2), Photo = "show.jpg", Price = 2.50m, Active = true, UserId = "user-3" });
 
-        context.Vinyls.Add(new Vinyl { Guid = Guid.NewGuid(), Artist = "F", Album = "G", Year = 2000, Photo = "v.jpg", Price = 3.75m, Active = true, UserId = "user-4" });
+        context.Vinyls.Add(new Vinyl { Guid = Guid.NewGuid(), Artist = "F", Album = "G", Year = 2000, Photo = "v.jpg", Price = 3.75m, Active = true, UserId = "user-4", ListenCount = 7 });
 
         await context.SaveChangesAsync();
 
@@ -44,7 +44,9 @@ public sealed class CoreBackupExporterContractTests
 
         Assert.Contains(";\"The \"\"Room\"\"\";2020-01-02;show.jpg;2.50;True;user-3", Normalize(output));
 
-        Assert.Contains("[Vinyl]\nGuid;Artist;Album;Year;Photo;Price;Active;UserId", Normalize(output));
+        Assert.Contains("[Vinyl]\nGuid;Artist;Album;Year;Photo;Price;Active;UserId;ListenCount", Normalize(output));
+
+        Assert.Contains(";F;G;2000;v.jpg;3.75;True;user-4;7", Normalize(output));
     }
 
     [Fact]

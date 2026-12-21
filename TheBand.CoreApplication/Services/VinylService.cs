@@ -55,7 +55,7 @@ public sealed class VinylService : IVinylService
 
         var totalItems = await _repository.CountActiveAsync(userId, cancellationToken);
 
-        var items = vinyls.Select(vinyl => new VinylPhotoDto(vinyl.Guid, vinyl.Photo)).ToList();
+        var items = vinyls.Select(vinyl => new VinylPhotoDto(vinyl.Guid, vinyl.Photo, vinyl.ListenCount)).ToList();
 
         return new VinylPhotoPageDto(items, page, pageSize, totalItems);
     }
@@ -72,6 +72,24 @@ public sealed class VinylService : IVinylService
         ValidateUserId(userId);
 
         return (await _repository.GetThreeCheapestAsync(userId, cancellationToken)).Select(ToDto).ToList();
+    }
+
+    public async Task<IReadOnlyCollection<VinylDto>> GetMostListenedAsync(string userId, CancellationToken cancellationToken)
+    {
+        ValidateUserId(userId);
+
+        return (await _repository.GetMostListenedAsync(userId, cancellationToken)).Select(ToDto).ToList();
+    }
+
+    public async Task<VinylDto?> RegisterListenAsync(Guid guid, string userId, CancellationToken cancellationToken)
+    {
+        if (guid == Guid.Empty) throw new ArgumentException("O identificador do vinyl é inválido.", nameof(guid));
+
+        ValidateUserId(userId);
+
+        var vinyl = await _repository.RegisterListenAsync(guid, userId, cancellationToken);
+
+        return vinyl is null ? null : ToDto(vinyl);
     }
 
     public async Task<VinylDto?> GetByGuidAsync(Guid guid, string userId, CancellationToken cancellationToken)
@@ -105,7 +123,9 @@ public sealed class VinylService : IVinylService
             Active = true
         };
 
-        return await _repository.UpdateAsync(vinyl, userId, cancellationToken) ? ToDto(vinyl) : null;
+        if (!await _repository.UpdateAsync(vinyl, userId, cancellationToken)) return null;
+
+        return await GetByGuidAsync(guid, userId, cancellationToken);
     }
 
     public Task<bool> DeleteAsync(Guid guid, string userId, CancellationToken cancellationToken)
@@ -122,5 +142,5 @@ public sealed class VinylService : IVinylService
         if (string.IsNullOrWhiteSpace(userId)) throw new ArgumentException("O identificador do usuário é obrigatório.", nameof(userId));
     }
 
-    private static VinylDto ToDto(Vinyl vinyl) => new(vinyl.Guid, vinyl.Artist, vinyl.Album, vinyl.Year, vinyl.Photo, vinyl.Price);
+    private static VinylDto ToDto(Vinyl vinyl) => new(vinyl.Guid, vinyl.Artist, vinyl.Album, vinyl.Year, vinyl.Photo, vinyl.Price, vinyl.ListenCount);
 }

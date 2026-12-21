@@ -28,7 +28,7 @@ public sealed class VinylRepository : IVinylRepository
     public async Task<IReadOnlyCollection<Vinyl>> GetAllAsync(string userId, CancellationToken cancellationToken)
     {
         const string sql = """
-            SELECT "Guid", "Artist", "Album", "Year", "Photo", "Price", "Active", "UserId"
+            SELECT "Guid", "Artist", "Album", "Year", "Photo", "Price", "Active", "UserId", "ListenCount"
             FROM "Vinyl"
             WHERE "Active" = TRUE AND "UserId" = @UserId
             ORDER By "Year";
@@ -44,7 +44,7 @@ public sealed class VinylRepository : IVinylRepository
     public async Task<IReadOnlyCollection<Vinyl>> GetPhotosAsync(string userId, long offset, int pageSize, CancellationToken cancellationToken)
     {
         const string sql = """
-            SELECT "Guid", "Photo"
+            SELECT "Guid", "Photo", "ListenCount"
             FROM "Vinyl"
             WHERE "Active" = TRUE AND "UserId" = @UserId
             ORDER BY "Year", "Guid"
@@ -76,7 +76,7 @@ public sealed class VinylRepository : IVinylRepository
     public async Task<IReadOnlyCollection<Vinyl>> GetMostExpensiveAsync(string userId, CancellationToken cancellationToken)
     {
         const string sql = """
-            SELECT "Guid", "Artist", "Album", "Year", "Photo", "Price", "Active", "UserId"
+            SELECT "Guid", "Artist", "Album", "Year", "Photo", "Price", "Active", "UserId", "ListenCount"
             FROM "Vinyl"
             WHERE "Active" = TRUE AND "UserId" = @UserId
             ORDER BY "Price" DESC, "Guid"
@@ -93,7 +93,7 @@ public sealed class VinylRepository : IVinylRepository
     public async Task<IReadOnlyCollection<Vinyl>> GetThreeCheapestAsync(string userId, CancellationToken cancellationToken)
     {
         const string sql = """
-            SELECT "Guid", "Artist", "Album", "Year", "Photo", "Price", "Active", "UserId"
+            SELECT "Guid", "Artist", "Album", "Year", "Photo", "Price", "Active", "UserId", "ListenCount"
             FROM "Vinyl"
             WHERE "Active" = TRUE AND "UserId" = @UserId
             ORDER BY "Price", "Guid"
@@ -107,10 +107,42 @@ public sealed class VinylRepository : IVinylRepository
         return vinyls.AsList();
     }
 
+    public async Task<IReadOnlyCollection<Vinyl>> GetMostListenedAsync(string userId, CancellationToken cancellationToken)
+    {
+        const string sql = """
+            SELECT "Guid", "Artist", "Album", "Year", "Photo", "Price", "Active", "UserId", "ListenCount"
+            FROM "Vinyl"
+            WHERE "Active" = TRUE AND "UserId" = @UserId AND "ListenCount" > 0
+            ORDER BY "ListenCount" DESC, "Guid"
+            LIMIT 5;
+            """;
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+
+        var vinyls = await connection.QueryAsync<Vinyl>(new CommandDefinition(sql, new { UserId = userId }, cancellationToken: cancellationToken));
+
+        return vinyls.AsList();
+    }
+
+    public async Task<Vinyl?> RegisterListenAsync(Guid guid, string userId, CancellationToken cancellationToken)
+    {
+        const string sql = """
+            UPDATE "Vinyl"
+            SET "ListenCount" = "ListenCount" + 1
+            WHERE "Guid" = @Guid AND "Active" = TRUE AND "UserId" = @UserId
+            RETURNING "Guid", "Artist", "Album", "Year", "Photo", "Price", "Active", "UserId", "ListenCount";
+            """;
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+
+        return await connection.QuerySingleOrDefaultAsync<Vinyl>(
+            new CommandDefinition(sql, new { Guid = guid, UserId = userId }, cancellationToken: cancellationToken));
+    }
+
     public async Task<Vinyl?> GetByGuidAsync(Guid guid, string userId, CancellationToken cancellationToken)
     {
         const string sql = """
-            SELECT "Guid", "Artist", "Album", "Year", "Photo", "Price", "Active", "UserId"
+            SELECT "Guid", "Artist", "Album", "Year", "Photo", "Price", "Active", "UserId", "ListenCount"
             FROM "Vinyl"
             WHERE "Guid" = @Guid AND "UserId" = @UserId AND "Active" = TRUE;
             """;

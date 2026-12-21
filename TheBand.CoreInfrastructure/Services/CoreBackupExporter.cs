@@ -46,11 +46,11 @@ public sealed class CoreBackupExporter(CoreContext context) : ICoreBackupExporte
 
         await writer.WriteLineAsync("[Vinyl]".AsMemory(), cancellationToken);
 
-        await writer.WriteLineAsync("Guid;Artist;Album;Year;Photo;Price;Active;UserId".AsMemory(), cancellationToken);
+        await writer.WriteLineAsync("Guid;Artist;Album;Year;Photo;Price;Active;UserId;ListenCount".AsMemory(), cancellationToken);
 
         await foreach (var item in context.Vinyls.AsNoTracking().OrderBy(item => item.Guid).AsAsyncEnumerable().WithCancellation(cancellationToken))
         {
-            await WriteRowAsync(writer, cancellationToken, item.Guid, item.Artist, item.Album, item.Year, item.Photo, item.Price, item.Active, item.UserId);
+            await WriteRowAsync(writer, cancellationToken, item.Guid, item.Artist, item.Album, item.Year, item.Photo, item.Price, item.Active, item.UserId, item.ListenCount);
         }
     }
 

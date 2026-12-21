@@ -18,7 +18,7 @@ public sealed class VinylServiceTests
 
         Assert.NotEqual(Guid.Empty, result.Guid);
 
-        Assert.True(true);
+        Assert.Equal(0L, result.ListenCount);
 
         Assert.Single(repository.Items);
     }
@@ -198,6 +198,25 @@ internal sealed class FakeVinylRepository : IVinylRepository
 
     public Task<IReadOnlyCollection<Vinyl>> GetThreeCheapestAsync(string userId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyCollection<Vinyl>>(Items.Where(v => v.Active && v.UserId == userId).OrderBy(v => v.Price).ThenBy(v => v.Guid).Take(3).ToList());
+
+    public Task<IReadOnlyCollection<Vinyl>> GetMostListenedAsync(string userId, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        return Task.FromResult<IReadOnlyCollection<Vinyl>>(Items.Where(v => v.Active && v.UserId == userId && v.ListenCount > 0)
+            .OrderByDescending(v => v.ListenCount).ThenBy(v => v.Guid).Take(5).ToList());
+    }
+
+    public Task<Vinyl?> RegisterListenAsync(Guid guid, string userId, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var item = Items.SingleOrDefault(v => v.Guid == guid && v.UserId == userId && v.Active);
+
+        if (item is not null) item.ListenCount++;
+
+        return Task.FromResult(item);
+    }
 
     public Task<Vinyl?> GetByGuidAsync(Guid guid, string userId, CancellationToken cancellationToken) => Task.FromResult(Items.SingleOrDefault(v => v.Guid == guid && v.UserId == userId && v.Active));
 
