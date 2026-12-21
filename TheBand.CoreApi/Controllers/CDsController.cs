@@ -36,6 +36,23 @@ public class CDsController : BaseController
         Ok(await _service.GetAllAsync(UserId, cancellationToken));
 
 
+    [HttpGet("most-listened")]
+
+    public async Task<ActionResult<IReadOnlyCollection<CDDto>>> GetMostListened(
+        CancellationToken cancellationToken) =>
+        Ok(await _service.GetMostListenedAsync(UserId, cancellationToken));
+
+    [HttpPost("{guid:guid}/listen")]
+
+    public async Task<ActionResult<CDDto>> RegisterListen(
+        Guid guid,
+        CancellationToken cancellationToken)
+    {
+        var cd = await _service.RegisterListenAsync(guid, UserId, cancellationToken);
+
+        return cd is null ? NotFound() : Ok(cd);
+    }
+
     [HttpGet("{guid:guid}")]
     public async Task<ActionResult<CDDto>> GetByGuid(
        Guid guid,

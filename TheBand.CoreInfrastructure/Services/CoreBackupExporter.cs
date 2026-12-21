@@ -13,22 +13,22 @@ public sealed class CoreBackupExporter(CoreContext context) : ICoreBackupExporte
 
         await writer.WriteLineAsync("[Cassette]".AsMemory(), cancellationToken);
 
-        await writer.WriteLineAsync("Guid;Artist;Album;Year;Photo;Price;Active;UserId".AsMemory(), cancellationToken);
+        await writer.WriteLineAsync("Guid;Artist;Album;Year;Photo;Price;Active;UserId;ListenCount".AsMemory(), cancellationToken);
 
         await foreach (var item in context.Cassettes.AsNoTracking().OrderBy(item => item.Guid).AsAsyncEnumerable().WithCancellation(cancellationToken))
         {
-            await WriteRowAsync(writer, cancellationToken, item.Guid, item.Artist, item.Album, item.Year, item.Photo, item.Price, item.Active, item.UserId);
+            await WriteRowAsync(writer, cancellationToken, item.Guid, item.Artist, item.Album, item.Year, item.Photo, item.Price, item.Active, item.UserId, item.ListenCount);
         }
 
         await writer.WriteLineAsync(ReadOnlyMemory<char>.Empty, cancellationToken);
 
         await writer.WriteLineAsync("[CD]".AsMemory(), cancellationToken);
 
-        await writer.WriteLineAsync("Guid;Artist;Album;Year;Photo;Price;Active;UserId".AsMemory(), cancellationToken);
+        await writer.WriteLineAsync("Guid;Artist;Album;Year;Photo;Price;Active;UserId;ListenCount".AsMemory(), cancellationToken);
 
         await foreach (var item in context.CDs.AsNoTracking().OrderBy(item => item.Guid).AsAsyncEnumerable().WithCancellation(cancellationToken))
         {
-            await WriteRowAsync(writer, cancellationToken, item.Guid, item.Artist, item.Album, item.Year, item.Photo, item.Price, item.Active, item.UserId);
+            await WriteRowAsync(writer, cancellationToken, item.Guid, item.Artist, item.Album, item.Year, item.Photo, item.Price, item.Active, item.UserId, item.ListenCount);
         }
 
         await writer.WriteLineAsync(ReadOnlyMemory<char>.Empty, cancellationToken);

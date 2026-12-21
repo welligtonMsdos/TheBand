@@ -28,7 +28,7 @@ public sealed class CassetteRepository : ICassetteRepository
     public async Task<IReadOnlyCollection<Cassette>> GetAllAsync(string userId, CancellationToken cancellationToken)
     {
         const string sql = """
-            SELECT "Guid", "Artist", "Album", "Year", "Photo", "Price", "Active", "UserId"
+            SELECT "Guid", "Artist", "Album", "Year", "Photo", "Price", "Active", "UserId", "ListenCount"
             FROM "Cassette"
             WHERE "Active" = TRUE AND "UserId" = @UserId;
             """;
@@ -41,10 +41,43 @@ public sealed class CassetteRepository : ICassetteRepository
         return cassettes.AsList();
     }
 
+    public async Task<IReadOnlyCollection<Cassette>> GetMostListenedAsync(string userId, CancellationToken cancellationToken)
+    {
+        const string sql = """
+            SELECT "Guid", "Artist", "Album", "Year", "Photo", "Price", "Active", "UserId", "ListenCount"
+            FROM "Cassette"
+            WHERE "Active" = TRUE AND "UserId" = @UserId AND "ListenCount" > 0
+            ORDER BY "ListenCount" DESC, "Guid"
+            LIMIT 5;
+            """;
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+
+        var cassettes = await connection.QueryAsync<Cassette>(
+            new CommandDefinition(sql, new { UserId = userId }, cancellationToken: cancellationToken));
+
+        return cassettes.AsList();
+    }
+
+    public async Task<Cassette?> RegisterListenAsync(Guid guid, string userId, CancellationToken cancellationToken)
+    {
+        const string sql = """
+            UPDATE "Cassette"
+            SET "ListenCount" = "ListenCount" + 1
+            WHERE "Guid" = @Guid AND "Active" = TRUE AND "UserId" = @UserId
+            RETURNING "Guid", "Artist", "Album", "Year", "Photo", "Price", "Active", "UserId", "ListenCount";
+            """;
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+
+        return await connection.QuerySingleOrDefaultAsync<Cassette>(
+            new CommandDefinition(sql, new { Guid = guid, UserId = userId }, cancellationToken: cancellationToken));
+    }
+
     public async Task<Cassette?> GetByGuidAsync(Guid guid, string userId, CancellationToken cancellationToken)
     {
         const string sql = """
-            SELECT "Guid", "Artist", "Album", "Year", "Photo", "Price", "Active", "UserId"
+            SELECT "Guid", "Artist", "Album", "Year", "Photo", "Price", "Active", "UserId", "ListenCount"
             FROM "Cassette"
             WHERE "Guid" = @Guid AND "UserId" = @UserId AND "Active" = TRUE;
             """;

@@ -43,7 +43,7 @@ public class CDRepository : ICDRepository
     public async Task<IReadOnlyCollection<CD>> GetAllAsync(string userId, CancellationToken cancellationToken)
     {
         const string sql = """
-            SELECT "Guid", "Artist", "Album", "Year", "Photo", "Price", "Active", "UserId"
+            SELECT "Guid", "Artist", "Album", "Year", "Photo", "Price", "Active", "UserId", "ListenCount"
             FROM "CD"
             WHERE "Active" = TRUE AND "UserId" = @UserId;
             """;
@@ -56,10 +56,43 @@ public class CDRepository : ICDRepository
         return cds.AsList();
     }
 
+    public async Task<IReadOnlyCollection<CD>> GetMostListenedAsync(string userId, CancellationToken cancellationToken)
+    {
+        const string sql = """
+            SELECT "Guid", "Artist", "Album", "Year", "Photo", "Price", "Active", "UserId", "ListenCount"
+            FROM "CD"
+            WHERE "Active" = TRUE AND "UserId" = @UserId AND "ListenCount" > 0
+            ORDER BY "ListenCount" DESC, "Guid"
+            LIMIT 5;
+            """;
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+
+        var cds = await connection.QueryAsync<CD>(
+            new CommandDefinition(sql, new { UserId = userId }, cancellationToken: cancellationToken));
+
+        return cds.AsList();
+    }
+
+    public async Task<CD?> RegisterListenAsync(Guid guid, string userId, CancellationToken cancellationToken)
+    {
+        const string sql = """
+            UPDATE "CD"
+            SET "ListenCount" = "ListenCount" + 1
+            WHERE "Guid" = @Guid AND "Active" = TRUE AND "UserId" = @UserId
+            RETURNING "Guid", "Artist", "Album", "Year", "Photo", "Price", "Active", "UserId", "ListenCount";
+            """;
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+
+        return await connection.QuerySingleOrDefaultAsync<CD>(
+            new CommandDefinition(sql, new { Guid = guid, UserId = userId }, cancellationToken: cancellationToken));
+    }
+
     public async Task<CD?> GetByGuidAsync(Guid guid, string userId, CancellationToken cancellationToken)
     {
         const string sql = """
-            SELECT "Guid", "Artist", "Album", "Year", "Photo", "Price", "Active", "UserId"
+            SELECT "Guid", "Artist", "Album", "Year", "Photo", "Price", "Active", "UserId", "ListenCount"
             FROM "CD"
             WHERE "Guid" = @Guid AND "UserId" = @UserId AND "Active" = TRUE;
             """;

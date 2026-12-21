@@ -67,6 +67,24 @@ public class CDService : ICDService
                                .ToList();
     }
 
+    public async Task<IReadOnlyCollection<CDDto>> GetMostListenedAsync(string userId, CancellationToken cancellationToken)
+    {
+        ValidateUserId(userId);
+
+        return (await _repository.GetMostListenedAsync(userId, cancellationToken)).Select(ToDto).ToList();
+    }
+
+    public async Task<CDDto?> RegisterListenAsync(Guid guid, string userId, CancellationToken cancellationToken)
+    {
+        ValidateGuid(guid);
+
+        ValidateUserId(userId);
+
+        var cd = await _repository.RegisterListenAsync(guid, userId, cancellationToken);
+
+        return cd is null ? null : ToDto(cd);
+    }
+
     public async Task<CDDto?> GetByGuidAsync(
         Guid guid, 
         string userId, 
@@ -108,16 +126,15 @@ public class CDService : ICDService
             UserId = userId
         };
 
-        return await _repository.UpdateAsync(
-            cd, 
-            userId, 
-            cancellationToken) ? ToDto(cd) : null;
+        if (!await _repository.UpdateAsync(cd, userId, cancellationToken)) return null;
+
+        return await GetByGuidAsync(guid, userId, cancellationToken);
     }
 
     private static void ValidateGuid(Guid guid)
     {
         if (guid == Guid.Empty)
-            throw new ArgumentException("O identificador da fita cassete é inválido.", nameof(guid));
+            throw new ArgumentException("O identificador do CD é inválido.", nameof(guid));
     }
 
     private static void ValidateUserId(string userId)
@@ -132,5 +149,6 @@ public class CDService : ICDService
         cd.Album,
         cd.Year,
         cd.Photo,
-        cd.Price);
+        cd.Price,
+        cd.ListenCount);
 }

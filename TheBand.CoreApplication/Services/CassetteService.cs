@@ -44,6 +44,24 @@ public sealed class CassetteService : ICassetteService
         return (await _repository.GetAllAsync(userId, cancellationToken)).Select(ToDto).ToList();
     }
 
+    public async Task<IReadOnlyCollection<CassetteDto>> GetMostListenedAsync(string userId, CancellationToken cancellationToken)
+    {
+        ValidateUserId(userId);
+
+        return (await _repository.GetMostListenedAsync(userId, cancellationToken)).Select(ToDto).ToList();
+    }
+
+    public async Task<CassetteDto?> RegisterListenAsync(Guid guid, string userId, CancellationToken cancellationToken)
+    {
+        ValidateGuid(guid);
+
+        ValidateUserId(userId);
+
+        var cassette = await _repository.RegisterListenAsync(guid, userId, cancellationToken);
+
+        return cassette is null ? null : ToDto(cassette);
+    }
+
     public async Task<CassetteDto?> GetByGuidAsync(Guid guid, string userId, CancellationToken cancellationToken)
     {
         ValidateGuid(guid);
@@ -75,7 +93,9 @@ public sealed class CassetteService : ICassetteService
             UserId = userId
         };
 
-        return await _repository.UpdateAsync(cassette, userId, cancellationToken) ? ToDto(cassette) : null;
+        if (!await _repository.UpdateAsync(cassette, userId, cancellationToken)) return null;
+
+        return await GetByGuidAsync(guid, userId, cancellationToken);
     }
 
     public Task<bool> DeleteAsync(Guid guid, string userId, CancellationToken cancellationToken)
@@ -105,5 +125,6 @@ public sealed class CassetteService : ICassetteService
         cassette.Album,
         cassette.Year,
         cassette.Photo,
-        cassette.Price);
+        cassette.Price,
+        cassette.ListenCount);
 }
