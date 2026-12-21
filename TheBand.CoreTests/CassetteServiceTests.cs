@@ -74,6 +74,25 @@ internal sealed class FakeCassetteRepository : ICassetteRepository
     public Task<IReadOnlyCollection<Cassette>> GetAllAsync(string userId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyCollection<Cassette>>(Items.Where(cassette => cassette.Active && cassette.UserId == userId).ToList());
 
+    public Task<IReadOnlyCollection<Cassette>> GetMostListenedAsync(string userId, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        return Task.FromResult<IReadOnlyCollection<Cassette>>(Items.Where(item => item.Active && item.UserId == userId && item.ListenCount > 0)
+            .OrderByDescending(item => item.ListenCount).ThenBy(item => item.Guid).Take(5).ToList());
+    }
+
+    public Task<Cassette?> RegisterListenAsync(Guid guid, string userId, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var item = Items.SingleOrDefault(item => item.Guid == guid && item.UserId == userId && item.Active);
+
+        if (item is not null) item.ListenCount++;
+
+        return Task.FromResult(item);
+    }
+
     public Task<Cassette?> GetByGuidAsync(Guid guid, string userId, CancellationToken cancellationToken) =>
         Task.FromResult(Items.SingleOrDefault(cassette => cassette.Guid == guid && cassette.UserId == userId && cassette.Active));
 

@@ -16,9 +16,9 @@ public sealed class CoreBackupExporterContractTests
 
         var cassetteId = Guid.NewGuid();
 
-        context.Cassettes.Add(new Cassette { Guid = cassetteId, Artist = "A;B", Album = "Line\nTwo", Year = 1980, Photo = "c.jpg", Price = 12.50m, Active = false, UserId = "user-1" });
+        context.Cassettes.Add(new Cassette { Guid = cassetteId, Artist = "A;B", Album = "Line\nTwo", Year = 1980, Photo = "c.jpg", Price = 12.50m, Active = false, UserId = "user-1", ListenCount = 3 });
 
-        context.CDs.Add(new CD { Guid = Guid.NewGuid(), Artist = "C", Album = "D", Year = 1990, Photo = "cd.jpg", Price = 1.25m, Active = true, UserId = "user-2" });
+        context.CDs.Add(new CD { Guid = Guid.NewGuid(), Artist = "C", Album = "D", Year = 1990, Photo = "cd.jpg", Price = 1.25m, Active = true, UserId = "user-2", ListenCount = 5 });
 
         context.Concerts.Add(new Concert { Guid = Guid.NewGuid(), Artist = "E", Venue = "The \"Room\"", ShowDate = new DateOnly(2020, 1, 2), Photo = "show.jpg", Price = 2.50m, Active = true, UserId = "user-3" });
 
@@ -34,11 +34,13 @@ public sealed class CoreBackupExporterContractTests
 
         var output = writer.ToString();
 
-        Assert.Contains("[Cassette]\nGuid;Artist;Album;Year;Photo;Price;Active;UserId", Normalize(output));
+        Assert.Contains("[Cassette]\nGuid;Artist;Album;Year;Photo;Price;Active;UserId;ListenCount", Normalize(output));
 
-        Assert.Contains($"{cassetteId};\"A;B\";\"Line\nTwo\";1980;c.jpg;12.50;False;user-1", Normalize(output));
+        Assert.Contains($"{cassetteId};\"A;B\";\"Line\nTwo\";1980;c.jpg;12.50;False;user-1;3", Normalize(output));
 
-        Assert.Contains("[CD]\nGuid;Artist;Album;Year;Photo;Price;Active;UserId", Normalize(output));
+        Assert.Contains("[CD]\nGuid;Artist;Album;Year;Photo;Price;Active;UserId;ListenCount", Normalize(output));
+
+        Assert.Contains(";C;D;1990;cd.jpg;1.25;True;user-2;5", Normalize(output));
 
         Assert.Contains("[Concert]\nGuid;Artist;Venue;ShowDate;Photo;Price;Active;UserId", Normalize(output));
 

@@ -32,6 +32,23 @@ public sealed class CassettesController : BaseController
         CancellationToken cancellationToken) =>
         Ok(await _service.GetAllAsync(UserId, cancellationToken));
 
+    [HttpGet("most-listened")]
+
+    public async Task<ActionResult<IReadOnlyCollection<CassetteDto>>> GetMostListened(
+        CancellationToken cancellationToken) =>
+        Ok(await _service.GetMostListenedAsync(UserId, cancellationToken));
+
+    [HttpPost("{guid:guid}/listen")]
+
+    public async Task<ActionResult<CassetteDto>> RegisterListen(
+        Guid guid,
+        CancellationToken cancellationToken)
+    {
+        var cassette = await _service.RegisterListenAsync(guid, UserId, cancellationToken);
+
+        return cassette is null ? NotFound() : Ok(cassette);
+    }
+
     [HttpGet("{guid:guid}")]
     public async Task<ActionResult<CassetteDto>> GetByGuid(
         Guid guid,

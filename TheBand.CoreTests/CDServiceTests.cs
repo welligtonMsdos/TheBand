@@ -74,6 +74,25 @@ internal sealed class FakeCDRepository : ICDRepository
     public Task<IReadOnlyCollection<CD>> GetAllAsync(string userId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyCollection<CD>>(Items.Where(cd => cd.Active && cd.UserId == userId).ToList());
 
+    public Task<IReadOnlyCollection<CD>> GetMostListenedAsync(string userId, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        return Task.FromResult<IReadOnlyCollection<CD>>(Items.Where(item => item.Active && item.UserId == userId && item.ListenCount > 0)
+            .OrderByDescending(item => item.ListenCount).ThenBy(item => item.Guid).Take(5).ToList());
+    }
+
+    public Task<CD?> RegisterListenAsync(Guid guid, string userId, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var item = Items.SingleOrDefault(item => item.Guid == guid && item.UserId == userId && item.Active);
+
+        if (item is not null) item.ListenCount++;
+
+        return Task.FromResult(item);
+    }
+
     public Task<CD?> GetByGuidAsync(Guid guid, string userId, CancellationToken cancellationToken) =>
         Task.FromResult(Items.SingleOrDefault(cd => cd.Guid == guid && cd.UserId == userId && cd.Active));
 

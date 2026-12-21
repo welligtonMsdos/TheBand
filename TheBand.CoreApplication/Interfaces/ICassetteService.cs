@@ -8,6 +8,10 @@ public interface ICassetteService
 
     Task<IReadOnlyCollection<CassetteDto>> GetAllAsync(string userId, CancellationToken cancellationToken);
 
+    Task<IReadOnlyCollection<CassetteDto>> GetMostListenedAsync(string userId, CancellationToken cancellationToken);
+
+    Task<CassetteDto?> RegisterListenAsync(Guid guid, string userId, CancellationToken cancellationToken);
+
     Task<CassetteDto?> GetByGuidAsync(Guid guid, string userId, CancellationToken cancellationToken);
 
     Task<CassetteDto?> UpdateAsync(Guid guid, string userId, UpdateCassetteDto request, CancellationToken cancellationToken);
