@@ -44,3 +44,15 @@ As rotas seguem o mesmo contrato de vinil, com autenticação Bearer:
   de empate. Retornam `[]` quando não há audições.
 - As consultas e o backup incluem `ListenCount`; editar os dados do álbum
   não modifica o contador.
+
+## Álbum aleatório
+
+- `GET /api/albums/random`: sorteia um item ativo da coleção autenticada,
+  com probabilidade igual por item, entre LPs, CDs e fitas K7. Retorna
+  `204 No Content` quando a coleção está vazia.
+- Para evitar a repetição imediata, envie `previousGuid` e `previousFormat`
+  (`vinyl`, `cd` ou `k7`) juntos. Se só houver um item ele poderá se repetir.
+- O DTO inclui `guid`, `format`, `artist`, `album`, `year`, `photo` e
+  `listenCount`. Use a rota de audição do formato retornado; o ranking existente
+  já utiliza o mesmo contador. Nenhuma atualização adicional do banco é necessária
+  se os scripts 001 e 002 já foram aplicados.
